@@ -26,7 +26,7 @@ function render(){if(!data)return;renderSwimmers();$('#total-meters').textConten
   const toggle=tr.querySelector('button');toggle.textContent=r.team+(expandedTeams.has(key)?' ▴':' ▾');toggle.setAttribute('aria-expanded',String(expandedTeams.has(key)));toggle.setAttribute('aria-label',(expandedTeams.has(key)?'Ocultar':'Mostrar')+' nadadores de '+r.team);
   toggle.onclick=()=>{if(expandedTeams.has(key))expandedTeams.delete(key);else expandedTeams.add(key);render();};tr.onclick=e=>{if(!e.target.closest('button'))toggle.click();};
   detail.hidden=!expandedTeams.has(key);detail.querySelector('p').textContent=r.phase==='validated'?'Registos individuais originais; consulta o separador Nadadores para distâncias estimadas.':'Distâncias individuais provisórias · blocos completos de 50 m';const swimmers=detail.querySelector('ul');swimmers.replaceChildren();
-  for(const swimmer of r.swimmers||[]){const li=el('li'),name=el('span',swimmer.name),meters=el('strong',format(swimmer.meters)+' m');name.setAttribute('data-i18n-ignore','');li.append(name,meters);if(swimmer.swimming){const current=el('span','Na água');current.className='swimming-badge';current.dataset.swimmingSlot=r.slot;li.append(current);}swimmers.append(li);}
+  for(const swimmer of r.swimmers||[]){const li=el('li'),name=el('span',swimmer.name),meters=el('strong',format(swimmer.meters)+' m'+(swimmer.estimated?' · estimado':''));name.setAttribute('data-i18n-ignore','');li.append(name,meters);if(swimmer.swimming){const current=el('span','Na água');current.className='swimming-badge';current.dataset.swimmingSlot=r.slot;li.append(current);}swimmers.append(li);}
   place(tr);place(detail);
  }
  $('#score-empty').hidden=rows.length>0;$('#score-empty').textContent=data.scores.length?'Ainda sem resultados para este turno.':'A prova ainda não começou. A classificação aparece quando a organização iniciar um turno.';$('#score-caption').textContent=(filter?'Classificação de '+slotLabel(filter):'Classificação geral')+' · distância decrescente; desempate por menos nadadores efetivos. Empate completo = posição partilhada.';
@@ -41,7 +41,7 @@ function renderSwimmers(){
  const body=$('#swimmer-body');body.replaceChildren();
  for(const r of data.swimmerRanking||[]){
   const tr=el('tr');tr.className=({1:'podium-gold',2:'podium-silver',3:'podium-bronze'})[r.rank]||'';
-  for(const [cls,value] of [['position',r.rank+'.º'],['athlete',r.name],['team',r.team],['slot',`${slotLabel(r.slot)} · Pista ${r.lane}`],['distance',format(r.meters)+' m']]){const td=el('td',value);td.className=cls;if(['team','athlete'].includes(cls))td.setAttribute('data-i18n-ignore','');tr.append(td);}
+  for(const [cls,value] of [['position',r.rank+'.º'],['athlete',r.name],['team',r.team],['slot',`${slotLabel(r.slot)} · Pista ${r.lane}`],['distance',format(r.meters)+' m'+(r.estimated?' · estimado':'')]]){const td=el('td',value);td.className=cls;if(['team','athlete'].includes(cls))td.setAttribute('data-i18n-ignore','');tr.append(td);}
   const td=el('td'),badge=el('span',r.estimated?'Estimativa':r.phase==='validated'?'Validado':'Provisório');badge.className='score-badge '+(!r.estimated&&r.phase==='validated'?'validated':'');td.append(badge);tr.append(td);body.append(tr);
  }
  $('#swimmer-empty').hidden=Boolean(data.swimmerRanking?.length);
